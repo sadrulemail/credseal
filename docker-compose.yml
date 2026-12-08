@@ -1,0 +1,63 @@
+# Full stack: PostgreSQL, the API and the web app behind nginx.
+#   pnpm env:init            # once: creates .env with random secrets
+#   docker compose up --build
+#   open http://localhost:8280
+# Port taken? Set WEB_HOST_PORT, and STACK_PUBLIC_URL to the URL people will open.
+name: credseal
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: credseal
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-credseal}
+      POSTGRES_DB: credseal
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U credseal -d credseal']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      target: api
+    environment:
+      NODE_ENV: production
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      DATABASE_URL: postgres://credseal:${POSTGRES_PASSWORD:-credseal}@postgres:5432/credseal
+      JWT_SECRET: ${JWT_SECRET:?run `pnpm env:init` to create .env first}
+      JWT_TTL: ${JWT_TTL:-8h}
+      KEY_ENCRYPTION_KEY: ${KEY_ENCRYPTION_KEY:?run `pnpm env:init` to create .env first}
+      PUBLIC_URL: ${STACK_PUBLIC_URL:-http://localhost:8280}
+      CORS_ORIGINS: ${STACK_PUBLIC_URL:-http://localhost:8280}
+      TRUST_PROXY: 'true'
+      ISSUER_APPROVAL_REQUIRED: ${ISSUER_APPROVAL_REQUIRED:-true}
+      MAX_BATCH_SIZE: ${MAX_BATCH_SIZE:-2000}
+      RATE_LIMIT_VERIFY: ${RATE_LIMIT_VERIFY:-60}
+      RATE_LIMIT_LOGIN: ${RATE_LIMIT_LOGIN:-10}
+      RATE_LIMIT_REGISTER: ${RATE_LIMIT_REGISTER:-5}
+      SEED_DEMO_DATA: ${SEED_DEMO_DATA:-true}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      target: web
+      args:
+        VITE_DEMO_ACCOUNTS: ${VITE_DEMO_ACCOUNTS:-true}
+    ports:
+      - '${WEB_HOST_PORT:-8280}:8080'
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  postgres-data:

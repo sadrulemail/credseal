@@ -1,0 +1,68 @@
+@import 'tailwindcss';
+
+@theme {
+  /* System fonts only: nothing is fetched from third-party font hosts. Bangla falls back to
+     Noto Sans Bengali (Android, Linux) or Nirmala UI (Windows). */
+  --font-sans:
+    'Inter', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, 'Noto Sans Bengali', 'Nirmala UI',
+    sans-serif;
+  --font-serif:
+    'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, 'Noto Serif Bengali',
+    'Nirmala UI', serif;
+  --font-mono: ui-monospace, 'Cascadia Code', 'SFMono-Regular', Menlo, Consolas, monospace;
+
+  --color-navy-50: #f1f5fb;
+  --color-navy-100: #dde6f4;
+  --color-navy-600: #2c4a85;
+  --color-navy-700: #213a6b;
+  --color-navy-800: #142a52;
+  --color-navy-900: #0b1b3a;
+  --color-navy-950: #060f22;
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply bg-slate-50 text-slate-900 antialiased;
+  }
+
+  :focus-visible {
+    outline-offset: 2px;
+  }
+}
+
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 0;
+  }
+
+  body {
+    background: white;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .print-certificate {
+    box-shadow: none !important;
+    border: none !important;
+    width: 297mm !important;
+    max-width: none !important;
+    height: 210mm !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+  }
+}
+
+.print-only {
+  display: none;
+}
